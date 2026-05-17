@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodSuggest — Đăng nhập</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0a;--surface:#111;--surface2:#1a1a1a;--border:#222;--border2:#2e2e2e;--white:#fff;--off-white:#f0f0f0;--gray:#888;--gray2:#555;--gray3:#333;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex;overflow:hidden}
+.left-panel{width:55%;position:relative;overflow:hidden}
+.left-panel img{width:100%;height:100%;object-fit:cover;filter:brightness(0.4) grayscale(25%);transform:scale(1.05);transition:transform 8s ease}
+.left-panel:hover img{transform:scale(1.0)}
+.left-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,0.2) 0%,transparent 50%,rgba(0,0,0,0.75) 100%)}
+.left-content{position:absolute;bottom:3rem;left:3rem;right:3rem}
+.left-logo{font-family:'Playfair Display',serif;font-size:12px;font-weight:700;letter-spacing:0.35em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:1.5rem}
+.left-tagline{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;line-height:1.1;color:#fff;text-shadow:0 2px 40px rgba(0,0,0,0.8)}
+.left-tagline span{color:rgba(255,255,255,0.55)}
+.left-desc{margin-top:1rem;font-size:13.5px;color:rgba(255,255,255,0.5);line-height:1.7;max-width:380px}
+.left-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.5rem}
+.chip{padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);font-size:11.5px;color:rgba(255,255,255,0.55);letter-spacing:0.05em}
+.right-panel{width:45%;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:3rem 2rem;border-left:1px solid var(--border);position:relative;overflow:hidden}
+.right-panel::before{content:'';position:absolute;top:-200px;right:-200px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.025) 0%,transparent 70%);pointer-events:none}
+.form-box{width:100%;max-width:380px}
+.form-logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:#fff;margin-bottom:4px;letter-spacing:-0.02em}
+.form-logo span{color:var(--gray)}
+.form-sub{font-size:13px;color:var(--gray);margin-bottom:2.5rem}
+.tabs{display:flex;gap:0;margin-bottom:2rem;border-bottom:1px solid var(--border2)}
+.tab{flex:1;text-align:center;padding:10px;font-size:13px;font-weight:500;cursor:pointer;color:var(--gray2);transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#fff;border-bottom-color:#fff}
+.form-section{display:none}
+.form-section.active{display:block}
+.form-group{margin-bottom:1.1rem}
+label{display:block;font-size:11px;font-weight:600;color:var(--gray);margin-bottom:7px;letter-spacing:0.08em;text-transform:uppercase}
+input,select{width:100%;padding:12px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:14px;color:#fff;font-family:inherit;outline:none;transition:border .2s,background .2s}
+input::placeholder{color:var(--gray2)}
+input:focus,select:focus{border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.05)}
+select option{background:#111}
+.role-note{font-size:11px;color:var(--gray2);margin-top:5px}
+.btn{width:100%;padding:13px;background:#fff;border:none;border-radius:8px;color:#000;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;margin-top:6px;letter-spacing:0.02em}
+.btn:hover{background:var(--off-white);transform:translateY(-1px);box-shadow:0 8px 30px rgba(255,255,255,0.1)}
+.btn:active{transform:translateY(0)}
+.msg{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem;display:none}
+.msg.error{background:rgba(255,60,60,0.08);border:1px solid rgba(255,60,60,0.2);color:#ff8080;display:block}
+.msg.success{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#fff;display:block}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;margin-right:6px;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:768px){.left-panel{display:none}.right-panel{width:100%}}
+</style>
+</head>
+<body>
+<div class="left-panel">
+  <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=1200&q=80" alt="Vietnamese Food">
+  <div class="left-overlay"></div>
+  <div class="left-content">
+    <div class="left-logo">FoodSuggest</div>
+    <div class="left-tagline">Khám phá<br><span>hương vị</span><br>của bạn</div>
+    <div class="left-desc">Hệ thống gợi ý món ăn thông minh — học từ sở thích của bạn và đề xuất những món ngon nhất mỗi ngày.</div>
+    <div class="left-chips">
+      <div class="chip">Phân tích hành vi</div>
+      <div class="chip">Gợi ý cá nhân hoá</div>
+      <div class="chip">Đánh giá & xếp hạng</div>
+    </div>
+  </div>
+</div>
+<div class="right-panel">
+  <div class="form-box">
+    <div class="form-logo">Food<span>Suggest</span></div>
+    <div class="form-sub">Đăng nhập để khám phá món ngon</div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">Đăng nhập</div>
+      <div class="tab" onclick="switchTab('register')">Đăng ký</div>
+    </div>
+    <div id="msg" class="msg"></div>
+    <div class="form-section active" id="form-login">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="example@email.com" /></div>
+      <div class="form-group"><label>Mật khẩu</label><input type="password" id="login-password" placeholder="••••••••" /></div>
+      <button class="btn" onclick="doLogin()">Đăng nhập</button>
+    </div>
+    <div class="form-section" id="form-register">
+      <div class="form-group"><label>Họ và tên</label><input type="text" id="reg-name" placeholder="Nguyễn Văn A" /></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="example@email.com" /></div>
+      <div class="form-group"><label>Mật khẩu</label><input type="password" id="reg-password" placeholder="Tối thiểu 6 ký tự" /></div>
+      <div class="form-group">
+        <label>Vai trò</label>
+        <select id="reg-role"><option value="user">User — Người dùng thường</option><option value="admin">Admin — Quản trị viên</option></select>
+        <div class="role-note">⚠ Chỉ chọn Admin nếu bạn là quản trị viên</div>
+      </div>
+      <button class="btn" onclick="doRegister()">Tạo tài khoản</button>
+    </div>
+  </div>
+</div>
+<script>
+function switchTab(tab){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1)));document.getElementById('form-login').classList.toggle('active',tab==='login');document.getElementById('form-register').classList.toggle('active',tab==='register');showMsg('','');}
+function showMsg(text,type){const el=document.getElementById('msg');el.textContent=text;el.className='msg'+(type?' '+type:'');}
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim(),password=document.getElementById('login-password').value;
+  if(!email||!password)return showMsg('Vui lòng điền đầy đủ thông tin','error');
+  const btn=document.querySelector('#form-login .btn');btn.innerHTML='<span class="spinner"></span>Đang đăng nhập...';btn.disabled=true;
+  try{const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const data=await res.json();
+    if(data.success){showMsg('Thành công!','success');localStorage.setItem('token',data.token);localStorage.setItem('user',JSON.stringify(data.user));setTimeout(()=>{window.location.href=data.user.role==='admin'?'/admin.html':'/dashboard.html';},800);}
+    else showMsg(data.message,'error');}catch{showMsg('Lỗi kết nối server','error');}finally{btn.innerHTML='Đăng nhập';btn.disabled=false;}
+}
+async function doRegister(){
+  const name=document.getElementById('reg-name').value.trim(),email=document.getElementById('reg-email').value.trim(),password=document.getElementById('reg-password').value,role=document.getElementById('reg-role').value;
+  if(!name||!email||!password)return showMsg('Vui lòng điền đầy đủ thông tin','error');
+  const btn=document.querySelector('#form-register .btn');btn.innerHTML='<span class="spinner"></span>Đang tạo tài khoản...';btn.disabled=true;
+  try{const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,role})});const data=await res.json();
+    if(data.success){showMsg('Đăng ký thành công!','success');localStorage.setItem('token',data.token);localStorage.setItem('user',JSON.stringify(data.user));setTimeout(()=>{window.location.href=data.user.role==='admin'?'/admin.html':'/dashboard.html';},800);}
+    else showMsg(data.message,'error');}catch{showMsg('Lỗi kết nối server','error');}finally{btn.innerHTML='Tạo tài khoản';btn.disabled=false;}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(document.getElementById('form-login').classList.contains('active'))doLogin();else doRegister();}});
+</script>
+</body>
+</html>

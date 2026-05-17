@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodSuggest — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080808;--surface:#111;--surface2:#161616;--surface3:#1c1c1c;--border:#1e1e1e;--border2:#282828;--white:#fff;--gray:#888;--gray2:#555;--gray3:#333;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;left:0;overflow-y:auto}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#fff;padding:0 8px 1.25rem;border-bottom:1px solid var(--border);margin-bottom:10px;letter-spacing:-0.02em}
+.sidebar-logo span{color:var(--gray)}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray2);padding:6px 8px 4px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--gray2);transition:all .15s;font-weight:500}
+.nav-item:hover{background:var(--surface2);color:var(--white)}
+.nav-item.active{background:var(--surface3);color:#fff}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--gray2);flex-shrink:0}
+.nav-item.active .dot{background:#fff}
+.sidebar-user{margin-top:auto;padding:12px 10px;border-top:1px solid var(--border)}
+.sidebar-user-name{font-weight:600;font-size:13px;color:#fff}
+.sidebar-user-role{color:var(--gray2);font-size:11px;margin-top:2px}
+.btn-logout-side{margin-top:10px;width:100%;background:none;border:1px solid var(--border2);border-radius:7px;padding:7px;font-size:12px;cursor:pointer;color:var(--gray2);font-family:inherit;transition:all .2s}
+.btn-logout-side:hover{border-color:#ff4444;color:#ff8080}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;padding:2rem 2.5rem;overflow-y:auto}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem}
+.page-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:#fff;letter-spacing:-0.02em}
+.page-sub{font-size:13px;color:var(--gray2);margin-top:3px}
+.section{display:none}
+.section.active{display:block}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:2rem;background:var(--border);border-radius:0}
+.stat-card{background:var(--surface);padding:1.25rem 1.5rem}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--gray2);margin-bottom:10px}
+.stat-val{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:#fff;line-height:1}
+.stat-change{font-size:12px;color:var(--gray2);margin-top:6px}
+
+/* BEHAVIOR STATS */
+.behavior-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:2rem}
+.beh-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem}
+.beh-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff}
+.beh-sub{font-size:12px;color:var(--gray2)}
+.beh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.beh-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.beh-val{font-size:1.5rem;font-weight:700;color:#fff}
+.beh-label{font-size:11px;color:var(--gray2);margin-top:3px}
+.flavor-dist{display:flex;flex-direction:column;gap:8px}
+.flavor-row{display:flex;align-items:center;gap:10px}
+.flavor-name{font-size:12px;color:var(--gray);width:45px;flex-shrink:0}
+.flavor-track{flex:1;height:4px;background:var(--border2);border-radius:2px;overflow:hidden}
+.flavor-fill{height:100%;border-radius:2px;background:#fff;transition:width 1.2s ease}
+.flavor-pct{font-size:11px;color:var(--gray2);width:30px;text-align:right;flex-shrink:0}
+.top-users-list{margin-top:1rem}
+.top-user-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.top-user-row:last-child{border-bottom:none}
+.top-user-rank{font-size:11px;color:var(--gray2);width:20px;font-weight:600}
+.top-user-name{font-size:13px;color:#fff;flex:1}
+.top-user-stat{font-size:12px;color:var(--gray2)}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13px}
+.table-wrap th{text-align:left;padding:11px 16px;font-size:10px;font-weight:600;color:var(--gray2);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.07em}
+.table-wrap td{padding:12px 16px;border-bottom:1px solid var(--border);color:rgba(255,255,255,0.8);vertical-align:middle}
+.table-wrap tr:last-child td{border-bottom:none}
+.table-wrap tr:hover td{background:rgba(255,255,255,0.02)}
+
+.badge{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:0.05em}
+.badge-admin{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.badge-user{background:rgba(255,255,255,0.04);color:var(--gray);border:1px solid var(--border2)}
+.badge-man{background:rgba(212,169,106,0.1);color:#d4a96a;border:1px solid rgba(212,169,106,0.2)}
+.badge-chay{background:rgba(125,196,125,0.1);color:#7dc47d;border:1px solid rgba(125,196,125,0.2)}
+.badge-cay{background:rgba(224,119,119,0.1);color:#e07777;border:1px solid rgba(224,119,119,0.2)}
+.badge-ngot{background:rgba(138,180,224,0.1);color:#8ab4e0;border:1px solid rgba(138,180,224,0.2)}
+
+.action-btns{display:flex;gap:6px}
+.btn-edit,.btn-del{border:none;border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:0.03em}
+.btn-edit{background:rgba(255,255,255,0.07);color:var(--gray);border:1px solid var(--border2)}
+.btn-edit:hover{background:rgba(255,255,255,0.12);color:#fff}
+.btn-del{background:rgba(255,60,60,0.07);color:#ff8080;border:1px solid rgba(255,60,60,0.15)}
+.btn-del:hover{background:rgba(255,60,60,0.15)}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;margin-bottom:1rem;align-items:center}
+.search-input{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;font-size:13px;color:#fff;font-family:inherit;outline:none;width:260px}
+.search-input::placeholder{color:var(--gray2)}
+.search-input:focus{border-color:rgba(255,255,255,0.3)}
+.btn-add{background:#fff;color:#000;border:none;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:0.03em;transition:background .2s}
+.btn-add:hover{background:#e0e0e0}
+select.filter-sel{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--gray);font-family:inherit;outline:none;cursor:pointer}
+select.filter-sel option{background:#111}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:500px;max-height:85vh;overflow-y:auto;padding:1.5rem}
+.modal h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:10px;font-weight:600;color:var(--gray2);margin-bottom:6px;letter-spacing:0.08em;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 13px;font-size:13px;color:#fff;font-family:inherit;outline:none;transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(255,255,255,0.35)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--gray2)}
+.form-group select option{background:#111}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+.btn-cancel{background:none;border:1px solid var(--border2);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--gray2);cursor:pointer;font-family:inherit;transition:border .2s}
+.btn-cancel:hover{border-color:rgba(255,255,255,0.3);color:#fff}
+.btn-save{background:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;color:#000;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-save:hover{background:#e0e0e0}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#fff;color:#000;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:#ff4444;color:#fff}
+
+/* IMAGE THUMBNAIL IN TABLE */
+.food-thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;filter:grayscale(20%);vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">Food<span>Suggest</span></div>
+  <div class="sidebar-label">Menu</div>
+  <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="dot"></span> Tổng quan</div>
+  <div class="nav-item" onclick="showSection('behavior',this)"><span class="dot"></span> Hành vi người dùng</div>
+  <div class="nav-item" onclick="showSection('foods',this)"><span class="dot"></span> Quản lý món ăn</div>
+  <div class="nav-item" onclick="showSection('users',this)"><span class="dot"></span> Quản lý users</div>
+  <div class="sidebar-user">
+    <div class="sidebar-user-name" id="sb-name">Admin</div>
+    <div class="sidebar-user-role">Quản trị viên</div>
+    <button class="btn-logout-side" onclick="logout()">Đăng xuất</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="s-dashboard">
+  <div class="page-header">
+    <div><div class="page-title">Tổng quan</div><div class="page-sub">FoodSuggest Admin Panel</div></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Tổng Users</div><div class="stat-val" id="st-users">—</div><div class="stat-change">Đã đăng ký</div></div>
+    <div class="stat-card"><div class="stat-label">Tổng Món ăn</div><div class="stat-val" id="st-foods">—</div><div class="stat-change">Trong hệ thống</div></div>
+    <div class="stat-card"><div class="stat-label">Users thường</div><div class="stat-val" id="st-normalusers">—</div><div class="stat-change">Role: user</div></div>
+    <div class="stat-card"><div class="stat-label">Admins</div><div class="stat-val" id="st-admins">—</div><div class="stat-change">Role: admin</div></div>
+  </div>
+  <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:1rem">Người dùng mới nhất</div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Tên</th><th>Email</th><th>Role</th><th>Ngày đăng ký</th></tr></thead>
+    <tbody id="recent-users-body"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--gray2)">Đang tải...</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- BEHAVIOR ANALYSIS -->
+<div class="section" id="s-behavior">
+  <div class="page-header">
+    <div><div class="page-title">Phân tích hành vi</div><div class="page-sub">Thống kê hành vi người dùng trong hệ thống</div></div>
+  </div>
+
+  <div class="behavior-section">
+    <div class="beh-header"><div class="beh-title">Tổng quan tương tác</div><div class="beh-sub">Dựa trên dữ liệu ratings</div></div>
+    <div class="beh-grid">
+      <div class="beh-card"><div class="beh-val" id="ba-total-ratings">—</div><div class="beh-label">Tổng lượt đánh giá</div></div>
+      <div class="beh-card"><div class="beh-val" id="ba-avg-rating">—</div><div class="beh-label">Điểm trung bình</div></div>
+      <div class="beh-card"><div class="beh-val" id="ba-total-views">—</div><div class="beh-label">Tổng lượt xem</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gray2);margin-bottom:10px">Phân bố khẩu vị được xem nhiều nhất</div>
+    <div class="flavor-dist" id="ba-flavor-dist">
+      <div style="color:var(--gray2);font-size:13px">Đang tải...</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="behavior-section" style="margin-bottom:0">
+      <div class="beh-header"><div class="beh-title">Món ăn được xem nhiều nhất</div></div>
+      <div id="top-viewed-foods"><div style="color:var(--gray2);font-size:13px">Đang tải...</div></div>
+    </div>
+    <div class="behavior-section" style="margin-bottom:0">
+      <div class="beh-header"><div class="beh-title">Món ăn được đánh giá cao nhất</div></div>
+      <div id="top-rated-foods"><div style="color:var(--gray2);font-size:13px">Đang tải...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOODS -->
+<div class="section" id="s-foods">
+  <div class="page-header">
+    <div><div class="page-title">Quản lý món ăn</div><div class="page-sub">Thêm, sửa, xóa món ăn trong hệ thống</div></div>
+  </div>
+  <div class="toolbar">
+    <input class="search-input" id="food-search" placeholder="Tìm món ăn..." oninput="loadFoods()"/>
+    <select class="filter-sel" id="food-filter" onchange="loadFoods()">
+      <option value="">Tất cả khẩu vị</option>
+      <option value="man">Mặn</option><option value="chay">Chay</option><option value="cay">Cay</option><option value="ngot">Ngọt</option>
+    </select>
+    <button class="btn-add" onclick="openFoodModal()">+ Thêm món ăn</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Món ăn</th><th>Khẩu vị</th><th>Nguyên liệu</th><th>Đánh giá</th><th>Lượt xem</th><th>Hành động</th></tr></thead>
+      <tbody id="food-table-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray2)">Đang tải...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="section" id="s-users">
+  <div class="page-header">
+    <div><div class="page-title">Quản lý người dùng</div><div class="page-sub">Xem và quản lý tài khoản</div></div>
+  </div>
+  <div class="toolbar">
+    <input class="search-input" id="user-search" placeholder="Tìm người dùng..." oninput="loadUsers()"/>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tên</th><th>Email</th><th>Role</th><th>Khẩu vị</th><th>Ngày ĐK</th><th>Hành động</th></tr></thead>
+      <tbody id="user-table-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray2)">Đang tải...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<!-- FOOD MODAL -->
+<div class="modal-overlay" id="food-modal">
+  <div class="modal">
+    <h3><span id="fm-title">Thêm món ăn</span><button onclick="closeFoodModal()" style="background:none;border:none;color:var(--gray2);font-size:18px;cursor:pointer">✕</button></h3>
+    <input type="hidden" id="fm-id"/>
+    <div class="form-row">
+      <div class="form-group"><label>Tên món ăn *</label><input id="fm-name" placeholder="Phở bò tái..."/></div>
+      <div class="form-group"><label>Khẩu vị *</label><select id="fm-flavor"><option value="man">Mặn</option><option value="chay">Chay</option><option value="cay">Cay</option><option value="ngot">Ngọt</option></select></div>
+    </div>
+    <div class="form-group"><label>Mô tả</label><textarea id="fm-desc" placeholder="Mô tả ngắn về món ăn..."></textarea></div>
+    <div class="form-group"><label>Nguyên liệu (phân cách bằng dấu phẩy)</label><input id="fm-ingredients" placeholder="thịt bò, bánh phở, hành, gừng..."/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Loại món</label><select id="fm-category"><option value="mon_chinh">Món chính</option><option value="mon_phu">Món phụ</option><option value="trang_mieng">Tráng miệng</option><option value="do_uong">Đồ uống</option></select></div>
+      <div class="form-group"><label>Thời gian nấu (phút)</label><input type="number" id="fm-time" value="30" min="1"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeFoodModal()">Hủy</button>
+      <button class="btn-save" onclick="saveFood()">Lưu món ăn</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <h3><span>Sửa người dùng</span><button onclick="document.getElementById('user-modal').classList.remove('open')" style="background:none;border:none;color:var(--gray2);font-size:18px;cursor:pointer">✕</button></h3>
+    <input type="hidden" id="um-id"/>
+    <div class="form-group"><label>Họ tên</label><input id="um-name" placeholder="Tên người dùng"/></div>
+    <div class="form-group"><label>Email</label><input id="um-email" disabled style="opacity:.4"/></div>
+    <div class="form-group"><label>Vai trò</label><select id="um-role"><option value="user">User — Người dùng thường</option><option value="admin">Admin — Quản trị viên</option></select></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('user-modal').classList.remove('open')">Hủy</button>
+      <button class="btn-save" onclick="saveUser()">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token=localStorage.getItem('token');
+const user=JSON.parse(localStorage.getItem('user')||'{}');
+if(!token||user.role!=='admin')window.location.href='/';
+document.getElementById('sb-name').textContent=user.name||'Admin';
+
+const flavorLabel={man:'Mặn',chay:'Chay',cay:'Cay',ngot:'Ngọt'};
+const flavorBadge={man:'badge-man',chay:'badge-chay',cay:'badge-cay',ngot:'badge-ngot'};
+const hdrs={'Content-Type':'application/json','Authorization':'Bearer '+token};
+const foodImages={
+  man:['https://images.unsplash.com/photo-1555126634-323283e090fa?w=80&q=60','https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=80&q=60'],
+  chay:['https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&q=60','https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=80&q=60'],
+  cay:['https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=80&q=60','https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=80&q=60'],
+  ngot:['https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&q=60','https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=80&q=60'],
+};
+function getThumb(food){const arr=foodImages[food.flavor]||foodImages.man;return food.image||arr[0];}
+
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');el.classList.add('active');
+  if(id==='dashboard')loadDashboard();
+  if(id==='behavior')loadBehavior();
+  if(id==='foods')loadFoods();
+  if(id==='users')loadUsers();
+}
+
+function toast(msg,isError=false){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(isError?' error':'');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// --- DASHBOARD ---
+async function loadDashboard(){
+  const [uf,ff]=await Promise.all([fetch('/api/users',{headers:hdrs}).then(r=>r.json()),fetch('/api/foods').then(r=>r.json())]);
+  if(uf.success){
+    const admins=uf.data.filter(u=>u.role==='admin').length;
+    document.getElementById('st-users').textContent=uf.count;
+    document.getElementById('st-normalusers').textContent=uf.count-admins;
+    document.getElementById('st-admins').textContent=admins;
+    document.getElementById('recent-users-body').innerHTML=uf.data.slice(0,5).map(u=>`<tr>
+      <td style="font-weight:600">${u.name}</td><td style="color:var(--gray)">${u.email}</td>
+      <td><span class="badge badge-${u.role}">${u.role}</span></td>
+      <td style="color:var(--gray2)">${new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
+    </tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--gray2)">Chưa có user</td></tr>';
+  }
+  if(ff.success)document.getElementById('st-foods').textContent=ff.count;
+}
+
+// --- BEHAVIOR ANALYSIS ---
+async function loadBehavior(){
+  const [ff]=await Promise.all([fetch('/api/foods').then(r=>r.json())]);
+  if(!ff.success)return;
+  const foods=ff.data;
+
+  // Aggregate stats from foods
+  let totalRatings=0,totalViews=0,ratingSum=0;
+  const flavorViews={man:0,chay:0,cay:0,ngot:0};
+  foods.forEach(f=>{
+    totalViews+=(f.totalViews||0);
+    flavorViews[f.flavor]=(flavorViews[f.flavor]||0)+(f.totalViews||0);
+    if(f.avgRating&&f.totalViews){totalRatings+=Math.round((f.totalViews||0)*0.3);ratingSum+=f.avgRating*Math.round((f.totalViews||0)*0.3);}
+  });
+  const avgRating=totalRatings>0?(ratingSum/totalRatings).toFixed(1):'—';
+
+  document.getElementById('ba-total-ratings').textContent=totalRatings||'—';
+  document.getElementById('ba-avg-rating').textContent=avgRating;
+  document.getElementById('ba-total-views').textContent=totalViews||'—';
+
+  // Flavor distribution
+  const maxViews=Math.max(1,...Object.values(flavorViews));
+  const totalFlavorViews=Math.max(1,Object.values(flavorViews).reduce((a,b)=>a+b,0));
+  document.getElementById('ba-flavor-dist').innerHTML=Object.entries(flavorViews).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([f,v])=>`
+    <div class="flavor-row">
+      <div class="flavor-name">${flavorLabel[f]}</div>
+      <div class="flavor-track"><div class="flavor-fill" style="width:${Math.round(v/maxViews*100)}%"></div></div>
+      <div class="flavor-pct">${Math.round(v/totalFlavorViews*100)}%</div>
+    </div>`).join('')||'<div style="color:var(--gray2);font-size:13px">Chưa có dữ liệu</div>';
+
+  // Top viewed
+  const topViewed=foods.slice().sort((a,b)=>(b.totalViews||0)-(a.totalViews||0)).slice(0,5);
+  document.getElementById('top-viewed-foods').innerHTML='<div class="top-users-list">'+topViewed.map((f,i)=>`
+    <div class="top-user-row">
+      <div class="top-user-rank">${i+1}</div>
+      <img src="${getThumb(f)}" class="food-thumb">
+      <div class="top-user-name">${f.name}</div>
+      <div class="top-user-stat">${f.totalViews||0} lượt</div>
+    </div>`).join('')+'</div>';
+
+  // Top rated
+  const topRated=foods.slice().sort((a,b)=>(b.avgRating||0)-(a.avgRating||0)).slice(0,5);
+  document.getElementById('top-rated-foods').innerHTML='<div class="top-users-list">'+topRated.map((f,i)=>`
+    <div class="top-user-row">
+      <div class="top-user-rank">${i+1}</div>
+      <img src="${getThumb(f)}" class="food-thumb">
+      <div class="top-user-name">${f.name}</div>
+      <div class="top-user-stat">★ ${f.avgRating||0}</div>
+    </div>`).join('')+'</div>';
+}
+
+// --- FOODS CRUD ---
+async function loadFoods(){
+  const search=document.getElementById('food-search').value;const flavor=document.getElementById('food-filter').value;
+  let url='/api/foods?';if(flavor)url+=`flavor=${flavor}&`;if(search)url+=`search=${encodeURIComponent(search)}&`;
+  const res=await fetch(url);const data=await res.json();
+  const tbody=document.getElementById('food-table-body');
+  if(!data.success||!data.data.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray2)">Chưa có món ăn</td></tr>';return;}
+  tbody.innerHTML=data.data.map(f=>`<tr>
+    <td><img src="${getThumb(f)}" class="food-thumb"><span style="font-weight:600">${f.name}</span></td>
+    <td><span class="badge ${flavorBadge[f.flavor]||'badge-chay'}">${flavorLabel[f.flavor]||f.flavor}</span></td>
+    <td style="color:var(--gray2);font-size:12px">${(f.ingredients||[]).slice(0,3).join(', ')}${(f.ingredients?.length||0)>3?'...':''}</td>
+    <td>★ ${f.avgRating||0}</td><td>${f.totalViews||0}</td>
+    <td><div class="action-btns"><button class="btn-edit" onclick='editFood(${JSON.stringify(f)})'>Sửa</button><button class="btn-del" onclick="deleteFood('${f._id}','${f.name}')">Xóa</button></div></td>
+  </tr>`).join('');
+}
+
+function openFoodModal(food=null){
+  document.getElementById('fm-title').textContent=food?'Sửa món ăn':'Thêm món ăn';
+  document.getElementById('fm-id').value=food?._id||'';
+  document.getElementById('fm-name').value=food?.name||'';
+  document.getElementById('fm-flavor').value=food?.flavor||'man';
+  document.getElementById('fm-desc').value=food?.description||'';
+  document.getElementById('fm-ingredients').value=(food?.ingredients||[]).join(', ');
+  document.getElementById('fm-category').value=food?.category||'mon_chinh';
+  document.getElementById('fm-time').value=food?.cookingTime||30;
+  document.getElementById('food-modal').classList.add('open');
+}
+function editFood(food){openFoodModal(food);}
+function closeFoodModal(){document.getElementById('food-modal').classList.remove('open');}
+
+async function saveFood(){
+  const id=document.getElementById('fm-id').value;
+  const body={name:document.getElementById('fm-name').value.trim(),flavor:document.getElementById('fm-flavor').value,description:document.getElementById('fm-desc').value.trim(),ingredients:document.getElementById('fm-ingredients').value.split(',').map(s=>s.trim()).filter(Boolean),category:document.getElementById('fm-category').value,cookingTime:parseInt(document.getElementById('fm-time').value)||30};
+  if(!body.name)return toast('Vui lòng nhập tên món ăn',true);
+  const res=await fetch('/api/foods'+(id?'/'+id:''),{method:id?'PUT':'POST',headers:hdrs,body:JSON.stringify(body)});
+  const data=await res.json();
+  if(data.success){toast(data.message);closeFoodModal();loadFoods();}else toast(data.message,true);
+}
+
+async function deleteFood(id,name){
+  if(!confirm(`Xóa món "${name}"?`))return;
+  const res=await fetch('/api/foods/'+id,{method:'DELETE',headers:hdrs});
+  const data=await res.json();
+  if(data.success){toast(data.message);loadFoods();}else toast(data.message,true);
+}
+
+// --- USERS CRUD ---
+async function loadUsers(){
+  const search=document.getElementById('user-search').value.toLowerCase();
+  const res=await fetch('/api/users',{headers:hdrs});const data=await res.json();
+  const tbody=document.getElementById('user-table-body');
+  if(!data.success){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:red">Lỗi tải dữ liệu</td></tr>';return;}
+  const filtered=search?data.data.filter(u=>u.name.toLowerCase().includes(search)||u.email.toLowerCase().includes(search)):data.data;
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray2)">Không tìm thấy</td></tr>';return;}
+  tbody.innerHTML=filtered.map(u=>`<tr>
+    <td style="font-weight:600">${u.name}</td><td style="color:var(--gray)">${u.email}</td>
+    <td><span class="badge badge-${u.role}">${u.role}</span></td>
+    <td style="color:var(--gray2)">${u.preferences?.flavor||'—'}</td>
+    <td style="color:var(--gray2)">${new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
+    <td><div class="action-btns"><button class="btn-edit" onclick='openUserModal(${JSON.stringify(u)})'>Sửa</button><button class="btn-del" onclick="deleteUser('${u._id}','${u.name}')">Xóa</button></div></td>
+  </tr>`).join('');
+}
+
+function openUserModal(u){
+  document.getElementById('um-id').value=u._id;document.getElementById('um-name').value=u.name;
+  document.getElementById('um-email').value=u.email;document.getElementById('um-role').value=u.role;
+  document.getElementById('user-modal').classList.add('open');
+}
+async function saveUser(){
+  const id=document.getElementById('um-id').value;
+  const body={name:document.getElementById('um-name').value.trim(),role:document.getElementById('um-role').value};
+  const res=await fetch('/api/users/'+id,{method:'PUT',headers:hdrs,body:JSON.stringify(body)});
+  const data=await res.json();
+  if(data.success){toast(data.message);document.getElementById('user-modal').classList.remove('open');loadUsers();}else toast(data.message,true);
+}
+async function deleteUser(id,name){
+  if(!confirm(`Xóa user "${name}"?`))return;
+  const res=await fetch('/api/users/'+id,{method:'DELETE',headers:hdrs});
+  const data=await res.json();
+  if(data.success){toast(data.message);loadUsers();}else toast(data.message,true);
+}
+async function logout(){await fetch('/api/auth/logout',{method:'POST'});localStorage.clear();window.location.href='/';}
+
+loadDashboard();
+</script>
+</body>
+</html>
